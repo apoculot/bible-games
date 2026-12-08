@@ -30,6 +30,10 @@
     .tip b{color:var(--tx)}
     .tip p+p{margin-top:6px}
     #go[hidden]{display:none}
+    html.app,html.app body{height:100%;overflow:hidden;background:#1F3B5C}
+    html.app body{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+    html.app main{display:none}
+    #game{display:block;width:100%;height:100%;border:0;background:#FAF7F0}
   </style>
 </head>
 <body>
@@ -51,8 +55,18 @@
     document.getElementById('go').href = APP;
     var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
     if (standalone) document.getElementById('tip').hidden = true;
-    // The home screen icon opens this page with ?app=1 (or in standalone mode), and it goes straight to the games.
-    if (/[?&]app=1\b/.test(location.search) || standalone) location.replace(APP);
+    // The home screen icon opens this page with ?app=1 (or in standalone mode). The games then open inside this page,
+    // filling the whole screen, so there is no browser address bar. (The web app allows this with setXFrameOptionsMode.)
+    if (/[?&]app=1\b/.test(location.search) || standalone) {
+      document.documentElement.className = 'app';
+      var f = document.createElement('iframe');
+      f.id = 'game';
+      f.title = 'Bible Games';
+      f.src = APP;
+      f.allow = 'fullscreen; screen-wake-lock; autoplay';
+      f.setAttribute('allowfullscreen', '');
+      document.body.appendChild(f);
+    }
   </script>
 </body>
 </html>
